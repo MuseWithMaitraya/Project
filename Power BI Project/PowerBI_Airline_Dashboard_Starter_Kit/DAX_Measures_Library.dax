@@ -1,0 +1,39 @@
+// Total scheduled flight volume
+Total Scheduled Flights =
+COUNTROWS('flights')
+
+// Flights with no actual departure time
+Cancelled Flights =
+CALCULATE(COUNTROWS('flights'), ISBLANK('flights'[dep_time]))
+
+// Flights with recorded arrival
+Completed Flights =
+CALCULATE(COUNTROWS('flights'), NOT(ISBLANK('flights'[arr_delay])))
+
+// Share of scheduled flights cancelled
+Cancellation Rate % =
+DIVIDE([Cancelled Flights], [Total Scheduled Flights], 0)
+
+// Arrived within 15 min of schedule
+FAA On-Time Flights =
+CALCULATE([Completed Flights], 'flights'[arr_delay] <= 15)
+
+// Primary aviation punctuality KPI
+FAA On-Time Rate % =
+DIVIDE([FAA On-Time Flights], [Completed Flights], 0)
+
+// Mean departure delay across departed flights
+Avg Departure Delay (min) =
+AVERAGE('flights'[dep_delay])
+
+// Mean arrival delay across completed flights
+Avg Arrival Delay (min) =
+AVERAGE('flights'[arr_delay])
+
+// Positive = pilots made up time in flight
+Avg Time Recovered in Air =
+AVERAGEX(FILTER('flights', NOT(ISBLANK('flights'[arr_delay]))), 'flights'[dep_delay] - 'flights'[arr_delay])
+
+// High-impact passenger disruption rate
+Severe Delay Rate (>60m) =
+DIVIDE(CALCULATE([Completed Flights], 'flights'[arr_delay] > 60), [Completed Flights], 0)
